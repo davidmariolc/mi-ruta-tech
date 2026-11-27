@@ -22,3 +22,7 @@ Ultracite runs Oxlint with the core and React presets and formats files with Oxf
 - `bunx ultracite doctor` verifies the toolchain and configuration.
 
 Project-specific lint rules belong in `oxlint.config.ts`.
+
+## Pantalla para el evento
+
+Tras publicar el proyecto en Vercel, abre la URL pública del despliegue con `?evento` (por ejemplo, `https://tu-dominio.vercel.app/?evento`). La pantalla muestra el enlace directo a la ficha y su QR. Puedes proyectarla o usar **Descargar QR** para insertar el PNG en la primera diapositiva junto al enlace. Usa el dominio público de producción para que todos puedan abrir la ficha.
