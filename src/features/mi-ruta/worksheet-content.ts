@@ -1,5 +1,14 @@
-import { getCommitment, getHeadline, getPresentation, STEPS } from "./draft";
+import {
+  getCommitment,
+  getHeadline,
+  getPresentation,
+  getPresentationFields,
+  getSelectedAction,
+  OTHER_ACTION,
+  STEPS,
+} from "./draft";
 import type { Draft } from "./draft";
+import { WORKSHEET_COPY } from "./worksheet-copy";
 
 interface WorksheetField {
   label: string;
@@ -17,41 +26,59 @@ const actionComparison = new Intl.Collator("es", {
 });
 
 export const getWorksheetSections = (draft: Draft): WorksheetSection[] => {
-  const action = draft.action.trim();
+  const action = getSelectedAction(draft);
   const commitment = getCommitment(draft);
+  const otherSelected = draft.action === OTHER_ACTION;
+  const presentationFields = getPresentationFields(draft);
   const sections = [
     {
       fields: [
-        { label: "Carrera o especialidad", value: draft.studies },
+        { label: WORKSHEET_COPY.name, value: draft.name },
+        { label: WORKSHEET_COPY.studies, value: draft.studies },
         {
-          label: "Habilidades técnicas",
+          label: WORKSHEET_COPY.technicalSkills,
           value: draft.technicalSkills.join(", "),
         },
-        { label: "Fortaleza personal", value: draft.personalSkill },
-        { label: "Problema que puedo ayudar a resolver", value: draft.problem },
+        { label: WORKSHEET_COPY.personalSkill, value: draft.personalSkill },
+        { label: WORKSHEET_COPY.problem, value: draft.problem },
       ],
       title: STEPS[0].title,
     },
     {
       fields: [
-        { label: "Intereses", value: draft.interests },
         {
-          label: "Presentación profesional",
+          label: WORKSHEET_COPY.studentOf,
+          value: presentationFields.studentOf,
+        },
+        {
+          label: WORKSHEET_COPY.distinction,
+          value: presentationFields.distinction,
+        },
+        {
+          label: WORKSHEET_COPY.interests,
+          value: presentationFields.interests,
+        },
+        {
+          label: WORKSHEET_COPY.contribution,
+          value: presentationFields.contribution,
+        },
+        {
+          label: WORKSHEET_COPY.presentation,
           value: getPresentation(draft),
         },
-        { label: "Titular de LinkedIn", value: getHeadline(draft) },
-        { label: "Proyecto o aprendizaje", value: draft.evidence },
+        { label: WORKSHEET_COPY.headline, value: getHeadline(draft) },
+        { label: WORKSHEET_COPY.evidence, value: draft.evidence },
       ],
       title: STEPS[1].title,
     },
     {
       fields: [
         {
-          label: "Fortaleza que reconocieron en mí",
+          label: WORKSHEET_COPY.receivedStrength,
           value: draft.receivedStrength,
         },
         {
-          label: "Fortaleza que reconocí en mi pareja",
+          label: WORKSHEET_COPY.sharedStrength,
           value: draft.sharedStrength,
         },
       ],
@@ -59,9 +86,13 @@ export const getWorksheetSections = (draft: Draft): WorksheetSection[] => {
     },
     {
       fields: [
-        { label: "Acción elegida", value: action },
         {
-          label: "Mi compromiso de 7 días",
+          label: "Acción elegida",
+          value: otherSelected ? WORKSHEET_COPY.other : action,
+        },
+        { label: WORKSHEET_COPY.other, value: otherSelected ? action : "" },
+        {
+          label: WORKSHEET_COPY.commitment,
           value:
             actionComparison.compare(action, commitment) === 0
               ? ""

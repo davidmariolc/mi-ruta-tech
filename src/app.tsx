@@ -36,28 +36,21 @@ const STEP_SCREENS = [
   {
     icon: MagnifyingGlassIcon,
     shortTitle: "Talento",
-    description:
-      "Reconoce lo que sabes hacer. Puedes dejar preguntas pendientes y volver después.",
     Component: TalentStep,
   },
   {
     icon: MicrophoneStageIcon,
     shortTitle: "Presencia",
-    description: "Ajusta tu presentación y prepara un titular para LinkedIn.",
     Component: VisibilityStep,
   },
   {
     icon: UsersIcon,
     shortTitle: "En parejas",
-    description:
-      "Preséntense por turnos y compartan una fortaleza que reconocieron en la otra persona.",
     Component: PairStep,
   },
   {
     icon: FlagIcon,
     shortTitle: "Compromiso",
-    description:
-      "Haz visible tu talento con una acción en los próximos 7 días.",
     Component: CommitmentStep,
   },
 ] as const;
@@ -116,7 +109,8 @@ const Workshop = () => {
   const StepIcon = screen?.icon ?? FlagIcon;
   const title = STEPS[step]?.title ?? "Mi ruta en resumen";
   const description =
-    screen?.description ?? "Copia tus resultados o guarda la ficha completa.";
+    STEPS[step]?.description ??
+    "Copia tus resultados o guarda la ficha completa.";
 
   let nextLabel = "Continuar";
   if (editingSummary || step === SUMMARY_STEP - 1) {

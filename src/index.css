@@ -265,12 +265,39 @@ a {
 .step-fields,
 .field,
 .draft-panel,
+.worksheet-fields,
+.presentation-preview,
 .summary-items {
   display: grid;
 }
 
 .step-fields {
   gap: 1.5rem;
+}
+
+.worksheet-fields,
+.presentation-preview {
+  min-width: 0;
+  gap: 0.75rem;
+}
+
+.worksheet-subheading {
+  color: var(--primary);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.presentation-preview {
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--border);
+}
+
+.presentation-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
 }
 
 .field {
@@ -503,19 +530,6 @@ a {
 .action-option:has(input:checked) {
   border-color: var(--primary);
   background: var(--primary-soft);
-}
-
-.field-tip {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
-.field-tip svg {
-  flex: none;
-  color: var(--primary);
 }
 
 .summary-items {
@@ -777,7 +791,8 @@ a {
     width: auto;
   }
 
-  .feedback {
+  .feedback,
+  .worksheet-fields-paired {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -939,6 +954,8 @@ a {
     bottom: 0;
     gap: 0.375rem;
     padding-block: 0.625rem max(0.625rem, env(safe-area-inset-bottom));
+    /* Let the tap that leaves a text field reach the control underneath. */
+    transition: position 0s 120ms allow-discrete;
   }
 
   .workspace:has(
@@ -946,6 +963,7 @@ a {
     )
     .workspace-footer[data-navigation="true"] {
     position: static;
+    transition-delay: 0s;
   }
 
   .workspace-body :is(button, input, textarea) {

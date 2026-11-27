@@ -3,10 +3,29 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 export const STEPS = [
-  { title: "Descubre tu talento", minutes: 2 },
-  { title: "Haz visible tu talento", minutes: 3 },
-  { title: "Reto en parejas", minutes: 5 },
-  { title: "Tu próximo paso", minutes: 1 },
+  {
+    title: "Descubre tu talento",
+    description:
+      "Tu marca personal empieza por reconocer lo que sabes hacer y el valor que puedes aportar.",
+    minutes: 2,
+  },
+  {
+    title: "Haz visible tu talento",
+    description:
+      "Piensa en cómo te presentarías en LinkedIn. No necesitas tener años de experiencia para mostrar lo que sabes.",
+    minutes: 3,
+  },
+  {
+    title: "Reto en parejas: presenta tu marca tech",
+    description:
+      "En pareja, cada uno tendrá 2 minutos para presentar su marca personal. Luego, compartan una fortaleza que identificaron en el otro.",
+    minutes: 5,
+  },
+  {
+    title: "Mi compromiso de los próximos 7 días",
+    description: "Elige una acción concreta para hacer más visible tu talento:",
+    minutes: 1,
+  },
 ] as const;
 
 export const SUMMARY_STEP = STEPS.length;
@@ -17,12 +36,11 @@ export const TECHNICAL_SKILLS = [
   "UX/UI",
   "Ciberseguridad",
   "Redes",
-  "Inteligencia artificial",
 ];
 
 export const PERSONAL_SKILLS = [
-  "Comunicación",
   "Creatividad",
+  "Comunicación",
   "Pensamiento crítico",
   "Trabajo en equipo",
 ];
@@ -38,17 +56,22 @@ export const ACTIONS = [
 ];
 
 const draftSchema = z.object({
+  name: z.string().default(""),
   studies: z.string().default(""),
   technicalSkills: z.array(z.string()).default([]),
   personalSkill: z.string().default(""),
   problem: z.string().default(""),
+  studentOf: z.string().nullable().default(null),
+  distinction: z.string().nullable().default(null),
   interests: z.string().default(""),
+  contribution: z.string().nullable().default(null),
   presentation: z.string().nullable().default(null),
   headline: z.string().nullable().default(null),
   evidence: z.string().default(""),
   receivedStrength: z.string().default(""),
   sharedStrength: z.string().default(""),
   action: z.string().default(""),
+  otherAction: z.string().default(""),
   commitment: z.string().default(""),
 });
 
@@ -131,22 +154,35 @@ const sentence = (intro: string, value: string) => {
   return `${intro} ${content}${ending}`;
 };
 
-export const getPresentation = (draft: Draft) => {
+export const getPresentationFields = (draft: Draft) => {
   const strengths = [...draft.technicalSkills, draft.personalSkill].filter(
     Boolean
   );
+  const problem = draft.problem.trim();
 
-  return (
-    draft.presentation ??
-    [
-      sentence("Estudio", draft.studies),
-      sentence("Mis habilidades incluyen", skillList.format(strengths)),
-      sentence("Me interesa", draft.interests),
-      sentence("Me gustaría ayudar a resolver", draft.problem),
-    ]
-      .filter(Boolean)
-      .join(" ")
-  );
+  return {
+    studentOf: draft.studentOf ?? draft.studies,
+    distinction: draft.distinction ?? skillList.format(strengths),
+    interests: draft.interests,
+    contribution:
+      draft.contribution ?? (problem ? `ayudando a resolver ${problem}` : ""),
+  };
+};
+
+export const getPresentation = (draft: Draft) => {
+  if (draft.presentation !== null) {
+    return draft.presentation;
+  }
+  const { studentOf, distinction, interests, contribution } =
+    getPresentationFields(draft);
+  return [
+    sentence("Soy estudiante de", studentOf),
+    sentence("Me destaca", distinction),
+    sentence("Me interesa", interests),
+    sentence("Puedo aportar", contribution),
+  ]
+    .filter(Boolean)
+    .join(" ");
 };
 
 export const getHeadline = (draft: Draft) =>
@@ -156,6 +192,8 @@ export const getHeadline = (draft: Draft) =>
     .filter(Boolean)
     .join(" | ");
 
+export const getSelectedAction = (draft: Draft) =>
+  (draft.action === OTHER_ACTION ? draft.otherAction : draft.action).trim();
+
 export const getCommitment = (draft: Draft) =>
-  draft.commitment.trim() ||
-  (draft.action === OTHER_ACTION ? "" : draft.action);
+  draft.commitment.trim() || getSelectedAction(draft);

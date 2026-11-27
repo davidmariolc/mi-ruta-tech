@@ -1,20 +1,19 @@
-import {
-  CheckIcon,
-  ChatCircleTextIcon,
-  LightbulbIcon,
-  PlusIcon,
-} from "@phosphor-icons/react";
+import { CheckIcon, ChatCircleTextIcon, PlusIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 
 import {
   ACTIONS,
   getHeadline,
   getPresentation,
+  getPresentationFields,
+  OTHER_ACTION,
   PERSONAL_SKILLS,
+  STEPS,
   TECHNICAL_SKILLS,
   useRoute,
 } from "./draft";
 import { PairTimer } from "./pair-timer";
+import { WORKSHEET_COPY } from "./worksheet-copy";
 
 interface TextFieldProps {
   id: string;
@@ -136,18 +135,23 @@ export const TalentStep = () => {
 
   return (
     <div className="step-fields">
-      <TextField
-        id="studies"
-        label="¿Qué estudias?"
-        onChange={(value) => setField("studies", value)}
-        placeholder="Ej. Ingeniería de Sistemas"
-        value={draft.studies}
-      />
-      <fieldset aria-describedby="skills-hint" className="field">
-        <legend>¿Qué habilidades técnicas tienes?</legend>
-        <p className="field-hint" id="skills-hint">
-          Puedes elegir varias.
-        </p>
+      <div className="worksheet-fields worksheet-fields-paired">
+        <TextField
+          id="participant-name"
+          label={WORKSHEET_COPY.name}
+          onChange={(value) => setField("name", value)}
+          value={draft.name}
+        />
+        <TextField
+          id="studies"
+          label={WORKSHEET_COPY.studies}
+          onChange={(value) => setField("studies", value)}
+          placeholder="Ej. Ingeniería de Sistemas"
+          value={draft.studies}
+        />
+      </div>
+      <fieldset className="field">
+        <legend>{WORKSHEET_COPY.technicalSkills}</legend>
         <div className="skills">
           {[...TECHNICAL_SKILLS, ...customSkills].map((skill) => (
             <Skill
@@ -189,7 +193,7 @@ export const TalentStep = () => {
         </form>
       </fieldset>
       <fieldset className="field">
-        <legend>¿Qué fortaleza personal te distingue?</legend>
+        <legend>{WORKSHEET_COPY.personalSkill}</legend>
         <div className="skills">
           {PERSONAL_SKILLS.map((skill) => (
             <Skill
@@ -222,7 +226,7 @@ export const TalentStep = () => {
       </fieldset>
       <TextField
         id="problem"
-        label="¿Qué problema podrías ayudar a resolver?"
+        label={WORKSHEET_COPY.problem}
         onChange={(value) => setField("problem", value)}
         placeholder="Ej. La falta de páginas web accesibles"
         rows={2}
@@ -235,37 +239,75 @@ export const TalentStep = () => {
 export const VisibilityStep = () => {
   const draft = useRoute((state) => state.draft);
   const setField = useRoute((state) => state.setField);
+  const fields = getPresentationFields(draft);
+  const usesCustomText = draft.presentation !== null;
 
   return (
     <div className="step-fields">
+      <section aria-labelledby="presentation-title" className="draft-panel">
+        <h2 className="worksheet-subheading" id="presentation-title">
+          {WORKSHEET_COPY.presentation}
+        </h2>
+        <div className="worksheet-fields worksheet-fields-paired">
+          <TextField
+            id="student-of"
+            label={WORKSHEET_COPY.studentOf}
+            onChange={(value) => setField("studentOf", value)}
+            value={fields.studentOf}
+          />
+          <TextField
+            id="distinction"
+            label={WORKSHEET_COPY.distinction}
+            onChange={(value) => setField("distinction", value)}
+            value={fields.distinction}
+          />
+          <TextField
+            id="interests"
+            label={WORKSHEET_COPY.interests}
+            onChange={(value) => setField("interests", value)}
+            placeholder="Ej. Diseñar experiencias accesibles"
+            value={fields.interests}
+          />
+          <TextField
+            id="contribution"
+            label={WORKSHEET_COPY.contribution}
+            onChange={(value) => setField("contribution", value)}
+            value={fields.contribution}
+          />
+        </div>
+        <div className="presentation-preview">
+          <TextField
+            id="presentation"
+            label="Presentación completa"
+            onChange={(value) => setField("presentation", value)}
+            placeholder="Completa las frases o escribe tu presentación."
+            rows={4}
+            value={getPresentation(draft)}
+          />
+          {usesCustomText && (
+            <div className="presentation-preview-actions">
+              <p className="field-hint">El resumen usa esta versión editada.</p>
+              <button
+                className="text-button"
+                onClick={() => setField("presentation", null)}
+                type="button"
+              >
+                Usar la plantilla
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
       <TextField
-        id="interests"
-        label="¿Qué te interesa hacer o aprender?"
-        onChange={(value) => setField("interests", value)}
-        placeholder="Ej. Diseñar experiencias accesibles"
-        value={draft.interests}
+        id="headline"
+        label={WORKSHEET_COPY.headline}
+        onChange={(value) => setField("headline", value)}
+        rows={2}
+        value={getHeadline(draft)}
       />
-      <div className="draft-panel">
-        <TextField
-          id="presentation"
-          label="Mi presentación profesional"
-          onChange={(value) => setField("presentation", value)}
-          placeholder="Estudio… Me interesa… Puedo aportar…"
-          rows={4}
-          value={getPresentation(draft)}
-        />
-        <TextField
-          id="headline"
-          label="Mi titular de LinkedIn"
-          onChange={(value) => setField("headline", value)}
-          placeholder="Carrera | Habilidades | Intereses"
-          rows={2}
-          value={getHeadline(draft)}
-        />
-      </div>
       <TextField
         id="evidence"
-        label="¿Qué proyecto o aprendizaje puedes mostrar?"
+        label={WORKSHEET_COPY.evidence}
         onChange={(value) => setField("evidence", value)}
         placeholder="Ej. Diseñé un prototipo para la feria de mi instituto"
         rows={2}
@@ -300,22 +342,30 @@ export const PairStep = () => {
       </div>
       <PairTimer />
       <div className="feedback">
-        <TextField
-          id="received-strength"
-          label="¿Qué fortaleza reconocieron en ti?"
-          onChange={(value) => setField("receivedStrength", value)}
-          placeholder="Lo que me dijo mi pareja"
-          rows={2}
-          value={draft.receivedStrength}
-        />
-        <TextField
-          id="shared-strength"
-          label="¿Qué fortaleza reconociste en tu pareja?"
-          onChange={(value) => setField("sharedStrength", value)}
-          placeholder="Lo que reconocí en mi pareja"
-          rows={2}
-          value={draft.sharedStrength}
-        />
+        <section className="worksheet-fields">
+          <h2 className="worksheet-subheading">
+            {WORKSHEET_COPY.receivedHeading}
+          </h2>
+          <TextField
+            id="received-strength"
+            label={WORKSHEET_COPY.receivedStrength}
+            onChange={(value) => setField("receivedStrength", value)}
+            rows={2}
+            value={draft.receivedStrength}
+          />
+        </section>
+        <section className="worksheet-fields">
+          <h2 className="worksheet-subheading">
+            {WORKSHEET_COPY.sharedHeading}
+          </h2>
+          <TextField
+            id="shared-strength"
+            label={WORKSHEET_COPY.sharedStrength}
+            onChange={(value) => setField("sharedStrength", value)}
+            rows={2}
+            value={draft.sharedStrength}
+          />
+        </section>
       </div>
     </div>
   );
@@ -328,7 +378,7 @@ export const CommitmentStep = () => {
   return (
     <div className="step-fields">
       <fieldset className="field">
-        <legend>Elige una acción</legend>
+        <legend className="sr-only">{STEPS[3].description}</legend>
         <div className="action-options">
           {ACTIONS.map((action) => (
             <label className="action-option" key={action}>
@@ -339,23 +389,32 @@ export const CommitmentStep = () => {
                 type="radio"
                 value={action}
               />
-              <span>{action}</span>
+              <span>
+                {action === OTHER_ACTION ? WORKSHEET_COPY.other : action}
+              </span>
             </label>
           ))}
         </div>
+        {draft.action === OTHER_ACTION && (
+          <TextField
+            id="other-action"
+            label="Especifica la otra acción"
+            onChange={(value) => setField("otherAction", value)}
+            value={draft.otherAction}
+          />
+        )}
       </fieldset>
-      <TextField
-        id="commitment"
-        label="En los próximos 7 días me comprometo a…"
-        onChange={(value) => setField("commitment", value)}
-        placeholder="Ej. Publicar el viernes lo que aprendí en mi último proyecto"
-        rows={3}
-        value={draft.commitment}
-      />
-      <p className="field-tip">
-        <LightbulbIcon aria-hidden="true" size={20} />
-        Piensa en una acción pequeña y ponle un día.
-      </p>
+      <section className="worksheet-fields">
+        <h2 className="worksheet-subheading">{WORKSHEET_COPY.nextStep}</h2>
+        <TextField
+          id="commitment"
+          label={WORKSHEET_COPY.commitment}
+          onChange={(value) => setField("commitment", value)}
+          placeholder="Ej. Publicar el viernes lo que aprendí en mi último proyecto"
+          rows={3}
+          value={draft.commitment}
+        />
+      </section>
     </div>
   );
 };
