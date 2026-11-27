@@ -1,13 +1,13 @@
-import { useState } from "react";
-
 import heroImg from "./assets/hero.png";
 import reactLogo from "./assets/react.svg";
 import viteLogo from "./assets/vite.svg";
+import { useCounterStore } from "./counter-store.ts";
 
 import "./App.css";
 
 const App = () => {
-  const [count, setCount] = useState(0);
+  const count = useCounterStore((state) => state.count);
+  const increment = useCounterStore((state) => state.increment);
 
   return (
     <>
@@ -23,11 +23,7 @@ const App = () => {
             Edit <code>src/app.tsx</code> and save to test <code>HMR</code>
           </p>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((previousCount) => previousCount + 1)}
-        >
+        <button type="button" className="counter" onClick={increment}>
           Count is {count}
         </button>
       </section>
