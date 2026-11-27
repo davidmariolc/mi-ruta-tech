@@ -812,6 +812,7 @@ a {
   .route-cover {
     position: relative;
     isolation: isolate;
+    container-type: inline-size;
     display: grid;
     min-height: 16rem;
     padding: clamp(1.25rem, 2.4vw, 1.875rem);
@@ -858,9 +859,12 @@ a {
   }
 
   .cover-title {
-    max-width: 12ch;
-    font: 400 clamp(2rem, 1.05rem + 2vw, 3rem) / 1.02 var(--display);
+    font: 400 min(2.5rem, 11cqi) / 1.08 var(--display);
     letter-spacing: -0.055em;
+  }
+
+  .cover-title span {
+    display: block;
   }
 
   .cover-title em {

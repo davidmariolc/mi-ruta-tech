@@ -136,7 +136,10 @@ const Workshop = () => {
           <div className="route-cover">
             <p className="cover-label">Taller de marca personal</p>
             <p className="cover-title">
-              De mi talento a mis <em>oportunidades.</em>
+              De mi talento{" "}
+              <span>
+                a mis <em>oportunidades.</em>
+              </span>
             </p>
             <p className="cover-time">
               <ClockIcon aria-hidden="true" size={16} /> {WORKSHOP_MINUTES}{" "}
