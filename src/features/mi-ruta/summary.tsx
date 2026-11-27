@@ -1,5 +1,6 @@
 import {
   ChatCircleTextIcon,
+  CheckIcon,
   ClipboardTextIcon,
   FlagIcon,
   IdentificationBadgeIcon,
@@ -19,20 +20,30 @@ interface SummaryItemProps {
   value: string;
 }
 
+const COPY_FEEDBACK = {
+  copied: "Copiado al portapapeles.",
+  error: "Selecciona el texto para copiarlo manualmente.",
+  idle: "",
+};
+
 const SummaryItem = ({
   icon: ItemIcon,
   label,
   onEdit,
   value,
 }: SummaryItemProps) => {
-  const [feedback, setFeedback] = useState("");
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">(
+    "idle"
+  );
+  const copied = copyStatus === "copied";
+  const CopyIcon = copied ? CheckIcon : ClipboardTextIcon;
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(value);
-      setFeedback("Copiado al portapapeles.");
+      setCopyStatus("copied");
     } catch {
-      setFeedback("Selecciona el texto para copiarlo manualmente.");
+      setCopyStatus("error");
     }
   };
 
@@ -59,13 +70,19 @@ const SummaryItem = ({
           <div className="copy-actions">
             <button
               aria-label={`Copiar ${label.toLocaleLowerCase("es")}`}
-              className="button button-secondary"
+              className="button button-secondary copy-button"
+              data-copied={copied}
               onClick={copy}
               type="button"
             >
-              <ClipboardTextIcon aria-hidden="true" size={18} /> Copiar
+              <CopyIcon aria-hidden="true" size={18} />
+              {copied ? "Copiado" : "Copiar"}
             </button>
-            <output className="copy-feedback">{feedback}</output>
+            <output
+              className={copyStatus === "error" ? "copy-feedback" : "sr-only"}
+            >
+              {COPY_FEEDBACK[copyStatus]}
+            </output>
           </div>
         </>
       ) : (
@@ -82,26 +99,30 @@ export const Summary = ({ onEdit }: { onEdit: (step: number) => void }) => {
 
   return (
     <div className="summary-items">
-      <SummaryItem
-        icon={ChatCircleTextIcon}
-        label="Presentación profesional"
-        onEdit={() => onEdit(1)}
-        value={presentation}
-      />
-      <SummaryItem
-        icon={IdentificationBadgeIcon}
-        label="Titular de LinkedIn"
-        onEdit={() => onEdit(1)}
-        value={headline}
-      />
-      <SummaryItem
-        icon={FlagIcon}
-        label="Compromiso de 7 días"
-        onEdit={() => onEdit(3)}
-        value={getCommitment(draft)}
-      />
-      <ProfessionalCard headline={headline} presentation={presentation} />
-      <WorksheetDownload sections={getWorksheetSections(draft)} />
+      <div className="summary-results">
+        <SummaryItem
+          icon={ChatCircleTextIcon}
+          label="Presentación profesional"
+          onEdit={() => onEdit(1)}
+          value={presentation}
+        />
+        <SummaryItem
+          icon={IdentificationBadgeIcon}
+          label="Titular de LinkedIn"
+          onEdit={() => onEdit(1)}
+          value={headline}
+        />
+        <SummaryItem
+          icon={FlagIcon}
+          label="Compromiso de 7 días"
+          onEdit={() => onEdit(3)}
+          value={getCommitment(draft)}
+        />
+      </div>
+      <div className="summary-files">
+        <ProfessionalCard headline={headline} presentation={presentation} />
+        <WorksheetDownload sections={getWorksheetSections(draft)} />
+      </div>
     </div>
   );
 };

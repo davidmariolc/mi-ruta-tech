@@ -75,7 +75,9 @@ const Skill = ({ checked, name, onChange, skill, type }: SkillProps) => (
       value={skill}
     />
     <span className="skill-label">
-      {checked && <CheckIcon aria-hidden="true" size={16} weight="bold" />}
+      <span aria-hidden="true" className="skill-indicator">
+        <CheckIcon size={11} weight="bold" />
+      </span>
       {skill}
     </span>
   </label>

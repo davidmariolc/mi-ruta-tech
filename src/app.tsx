@@ -35,23 +35,27 @@ const WORKSHOP_MINUTES = STEPS.reduce(
 const STEP_SCREENS = [
   {
     icon: MagnifyingGlassIcon,
+    shortTitle: "Talento",
     description:
       "Reconoce lo que sabes hacer. Puedes dejar preguntas pendientes y volver después.",
     Component: TalentStep,
   },
   {
     icon: MicrophoneStageIcon,
+    shortTitle: "Presencia",
     description: "Ajusta tu presentación y prepara un titular para LinkedIn.",
     Component: VisibilityStep,
   },
   {
     icon: UsersIcon,
+    shortTitle: "En parejas",
     description:
       "Preséntense por turnos y compartan una fortaleza que reconocieron en la otra persona.",
     Component: PairStep,
   },
   {
     icon: FlagIcon,
+    shortTitle: "Compromiso",
     description:
       "Haz visible tu talento con una acción en los próximos 7 días.",
     Component: CommitmentStep,
@@ -152,12 +156,14 @@ const Workshop = () => {
                   <button
                     aria-current={step === index ? "step" : undefined}
                     className="step-link"
-                    data-reached={index <= step}
                     onClick={() => navigate(index)}
                     type="button"
                   >
                     <span aria-hidden="true" className="step-number">
                       {index + 1}
+                    </span>
+                    <span aria-hidden="true" className="step-link-short">
+                      {STEP_SCREENS[index].shortTitle}
                     </span>
                     <span className="step-link-label">{stepTitle}</span>
                   </button>
@@ -190,7 +196,7 @@ const Workshop = () => {
             {Screen ? <Screen /> : <Summary onEdit={navigate} />}
           </div>
 
-          <footer className="workspace-footer">
+          <footer className="workspace-footer" data-navigation={!isSummary}>
             <SaveIndicator />
             {!isSummary && (
               <div className="navigation-actions">
