@@ -10,7 +10,14 @@ import {
   UsersIcon,
   WarningCircleIcon,
 } from "@phosphor-icons/react";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import {
   STEPS,
@@ -25,6 +32,7 @@ import {
   VisibilityStep,
 } from "./features/mi-ruta/steps";
 import { Summary } from "./features/mi-ruta/summary";
+import { SummaryConfetti } from "./features/mi-ruta/summary-confetti";
 
 const EventScreen = lazy(() => import("./features/mi-ruta/event-screen"));
 const WORKSHOP_MINUTES = STEPS.reduce(
@@ -80,12 +88,16 @@ const SaveIndicator = () => {
 
 const Workshop = () => {
   const step = useRoute((state) => state.step);
+  const hasSeenSummary = useRoute((state) => state.hasSeenSummary);
   const setStep = useRoute((state) => state.setStep);
   const [editingSummary, setEditingSummary] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const nextFocus = useRef<number | null>(null);
   const screen = STEP_SCREENS[step];
   const isSummary = step === SUMMARY_STEP;
+  const prepareConfetti = step === SUMMARY_STEP - 1 && !hasSeenSummary;
+  const finishConfetti = useCallback(() => setShowConfetti(false), []);
 
   useEffect(() => {
     if (nextFocus.current === step) {
@@ -95,8 +107,14 @@ const Workshop = () => {
     }
   }, [step]);
 
-  const navigate = (next: number) => {
+  const navigate = (next: number, celebrate = false) => {
     if (next !== step) {
+      setShowConfetti(
+        celebrate &&
+          next === SUMMARY_STEP &&
+          !useRoute.getState().hasSeenSummary &&
+          window.matchMedia("(prefers-reduced-motion: no-preference)").matches
+      );
       nextFocus.current = next;
       setStep(next);
       if (isSummary || next === SUMMARY_STEP) {
@@ -208,8 +226,11 @@ const Workshop = () => {
                 )}
                 <button
                   className="button button-primary"
-                  onClick={() =>
-                    navigate(editingSummary ? SUMMARY_STEP : step + 1)
+                  onClick={(event) =>
+                    navigate(
+                      editingSummary ? SUMMARY_STEP : step + 1,
+                      !editingSummary && event.detail > 0
+                    )
                   }
                   type="button"
                 >
@@ -223,6 +244,9 @@ const Workshop = () => {
       <footer className="page-width site-footer">
         <span>Actividad de Mari Moran</span>
       </footer>
+      {(prepareConfetti || showConfetti) && (
+        <SummaryConfetti active={showConfetti} onComplete={finishConfetti} />
+      )}
     </>
   );
 };

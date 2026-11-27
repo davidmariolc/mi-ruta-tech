@@ -78,6 +78,7 @@ const draftSchema = z.object({
 const savedSchema = z.object({
   draft: draftSchema,
   step: z.number().int().min(0).max(SUMMARY_STEP),
+  hasSeenSummary: z.boolean().default(false),
 });
 
 export type Draft = z.infer<typeof draftSchema>;
@@ -86,6 +87,7 @@ type SaveStatus = "idle" | "saved" | "unavailable";
 interface RouteState {
   draft: Draft;
   step: number;
+  hasSeenSummary: boolean;
   setField: <Key extends keyof Draft>(field: Key, value: Draft[Key]) => void;
   setStep: (step: number) => void;
 }
@@ -97,11 +99,15 @@ export const useRoute = create<RouteState>()(
     (set) => ({
       draft: draftSchema.parse({}),
       step: 0,
+      hasSeenSummary: false,
       setField: (field, value) => {
         set((state) => ({ draft: { ...state.draft, [field]: value } }));
       },
       setStep: (step) => {
-        set({ step });
+        set((state) => ({
+          step,
+          hasSeenSummary: state.hasSeenSummary || step === SUMMARY_STEP,
+        }));
       },
     }),
     {
@@ -127,12 +133,21 @@ export const useRoute = create<RouteState>()(
           }
         },
       })),
-      partialize: ({ draft, step }) => ({ draft, step }),
+      partialize: ({ draft, step, hasSeenSummary }) => ({
+        draft,
+        step,
+        hasSeenSummary,
+      }),
       merge: (persisted, current) => {
         const parsed = savedSchema.safeParse(persisted);
         if (parsed.success) {
           useSaveStatus.setState("saved");
-          return { ...current, ...parsed.data };
+          return {
+            ...current,
+            ...parsed.data,
+            hasSeenSummary:
+              parsed.data.hasSeenSummary || parsed.data.step === SUMMARY_STEP,
+          };
         }
 
         return current;
