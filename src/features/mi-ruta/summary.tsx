@@ -8,6 +8,7 @@ import {
 import type { Icon } from "@phosphor-icons/react";
 import { useState } from "react";
 
+import { playButtonSound } from "./button-audio";
 import { getCommitment, getHeadline, getPresentation, useRoute } from "./draft";
 import { ProfessionalCard } from "./professional-card";
 import { getWorksheetSections } from "./worksheet-content";
@@ -39,6 +40,7 @@ const SummaryItem = ({
   const CopyIcon = copied ? CheckIcon : ClipboardTextIcon;
 
   const copy = async () => {
+    playButtonSound("export");
     try {
       await navigator.clipboard.writeText(value);
       setCopyStatus("copied");

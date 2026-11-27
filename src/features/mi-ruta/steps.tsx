@@ -1,6 +1,7 @@
 import { CheckIcon, ChatCircleTextIcon, PlusIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 
+import { playButtonSound } from "./button-audio";
 import {
   ACTIONS,
   getHeadline,
@@ -69,7 +70,10 @@ const Skill = ({ checked, name, onChange, skill, type }: SkillProps) => (
       checked={checked}
       className="sr-only"
       name={name}
-      onChange={onChange}
+      onChange={(event) => {
+        playButtonSound("select", event.currentTarget.checked);
+        onChange();
+      }}
       type={type}
       value={skill}
     />
@@ -123,6 +127,7 @@ export const TalentStep = () => {
     );
 
     if (!alreadySelected) {
+      playButtonSound("select");
       setField("technicalSkills", [...draft.technicalSkills, skill]);
     }
     setNewSkill("");
@@ -289,7 +294,10 @@ export const VisibilityStep = () => {
               <p className="field-hint">El resumen usa esta versión editada.</p>
               <button
                 className="text-button"
-                onClick={() => setField("presentation", null)}
+                onClick={() => {
+                  playButtonSound("edit");
+                  setField("presentation", null);
+                }}
                 type="button"
               >
                 Usar la plantilla
@@ -385,7 +393,10 @@ export const CommitmentStep = () => {
               <input
                 checked={draft.action === action}
                 name="commitment-action"
-                onChange={() => setField("action", action)}
+                onChange={() => {
+                  playButtonSound("select");
+                  setField("action", action);
+                }}
                 type="radio"
                 value={action}
               />

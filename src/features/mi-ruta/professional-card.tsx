@@ -6,6 +6,7 @@ import {
 } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 
+import { playButtonSound } from "./button-audio";
 import { downloadFile } from "./download-file";
 import { createProfessionalCard } from "./professional-card-image";
 
@@ -60,6 +61,7 @@ export const ProfessionalCard = ({
   };
 
   const saveImage = () => {
+    playButtonSound("export");
     try {
       const file = getImage();
       if (!file) {
@@ -99,6 +101,7 @@ export const ProfessionalCard = ({
       return;
     }
 
+    playButtonSound("export");
     setFeedback("");
     setSharing(true);
     try {
@@ -120,6 +123,7 @@ export const ProfessionalCard = ({
   };
 
   const copy = async () => {
+    playButtonSound("export");
     try {
       await navigator.clipboard.writeText(shareText);
       setFeedback("Texto copiado para compartir.");
@@ -174,6 +178,7 @@ export const ProfessionalCard = ({
           <a
             className="text-button"
             href={openUrl}
+            onClick={() => playButtonSound("export")}
             rel="noopener noreferrer"
             target="_blank"
           >

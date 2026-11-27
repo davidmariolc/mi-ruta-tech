@@ -1,6 +1,9 @@
 import { DownloadSimpleIcon } from "@phosphor-icons/react";
 import { encode } from "uqr";
 
+import { playButtonSound } from "./button-audio";
+import { SoundToggle } from "./sound-toggle";
+
 import "./event-screen.css";
 
 const MODULE_SIZE = 24;
@@ -77,11 +80,13 @@ const EventScreen = () => (
           Abre esta pantalla desde la URL pública HTTPS antes de proyectarla.
         </p>
       )}
+      <SoundToggle />
       {qrImage && (
         <a
           className="button button-secondary"
           download="mi-ruta-tech-qr.png"
           href={qrImage}
+          onClick={() => playButtonSound("export")}
         >
           <DownloadSimpleIcon aria-hidden="true" size={20} /> Descargar QR
         </a>

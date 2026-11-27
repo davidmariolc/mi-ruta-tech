@@ -1,6 +1,8 @@
 import { PlayIcon, TimerIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 
+import { playButtonSound } from "./button-audio";
+
 const TURN_SECONDS = 120;
 const MILLISECONDS_PER_SECOND = 1000;
 
@@ -42,6 +44,7 @@ export const PairTimer = () => {
   }, [turn]);
 
   const start = () => {
+    playButtonSound("timer");
     const number = turn?.number === 1 ? 2 : 1;
     setRemaining(TURN_SECONDS);
     setTurn({

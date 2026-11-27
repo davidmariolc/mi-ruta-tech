@@ -19,12 +19,14 @@ import {
   useState,
 } from "react";
 
+import { playButtonSound } from "./features/mi-ruta/button-audio";
 import {
   STEPS,
   SUMMARY_STEP,
   useRoute,
   useSaveStatus,
 } from "./features/mi-ruta/draft";
+import { SoundToggle } from "./features/mi-ruta/sound-toggle";
 import {
   CommitmentStep,
   PairStep,
@@ -109,6 +111,7 @@ const Workshop = () => {
 
   const navigate = (next: number, celebrate = false) => {
     if (next !== step) {
+      playButtonSound(next > step ? "advance" : "edit");
       setShowConfetti(
         celebrate &&
           next === SUMMARY_STEP &&
@@ -145,7 +148,10 @@ const Workshop = () => {
             </span>
             Mi Ruta Tech
           </span>
-          <span className="event-label">DevFest Ica 2026</span>
+          <div className="header-tools">
+            <span className="event-label">DevFest Ica 2026</span>
+            <SoundToggle />
+          </div>
         </div>
       </header>
 

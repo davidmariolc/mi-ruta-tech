@@ -1,6 +1,7 @@
 import { DownloadSimpleIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 
+import { playButtonSound } from "./button-audio";
 import { downloadFile } from "./download-file";
 import type { WorksheetSection } from "./worksheet-content";
 
@@ -44,6 +45,7 @@ export const WorksheetDownload = ({
 
   const download = async () => {
     if (result.status === "ready") {
+      playButtonSound("export");
       downloadFile(result.url, FILE_NAME);
       return;
     }
@@ -51,6 +53,7 @@ export const WorksheetDownload = ({
       return;
     }
 
+    playButtonSound("export");
     const request = new AbortController();
     pending.current = request;
     setResult({ status: "generating" });
@@ -88,6 +91,7 @@ export const WorksheetDownload = ({
         <a
           className="text-button"
           href={result.url}
+          onClick={() => playButtonSound("export")}
           rel="noopener noreferrer"
           target="_blank"
         >

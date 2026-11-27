@@ -70,6 +70,7 @@ a {
 }
 
 .header-inner,
+.header-tools,
 .brand {
   display: flex;
   align-items: center;
@@ -87,6 +88,7 @@ a {
   font-size: 1.125rem;
   font-weight: 750;
   letter-spacing: -0.045em;
+  white-space: nowrap;
 }
 
 .brand-mark,
@@ -109,6 +111,38 @@ a {
   font-size: 0.875rem;
   font-weight: 650;
   text-align: right;
+}
+
+.header-tools {
+  gap: clamp(0.5rem, 2vw, 1rem);
+}
+
+.sound-toggle {
+  display: inline-flex;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--paper);
+  color: var(--primary);
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.sound-toggle[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+@media (max-width: 23rem) {
+  .sound-toggle-label {
+    display: none;
+  }
 }
 
 .workshop-layout {
