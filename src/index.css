@@ -486,6 +486,38 @@ a {
   gap: 0.75rem;
 }
 
+.summary-export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.875rem;
+  margin-top: 0.375rem;
+}
+
+.summary-export a {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.9375rem;
+}
+
+.export-feedback {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.export-feedback:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.export-feedback[data-error="true"] {
+  color: var(--warning);
+}
+
 .summary-item-header,
 .copy-actions {
   display: flex;

@@ -112,7 +112,7 @@ const Workshop = () => {
   const StepIcon = screen?.icon ?? FlagIcon;
   const title = STEPS[step]?.title ?? "Mi ruta en resumen";
   const description =
-    screen?.description ?? "Copia lo que quieras llevarte de la actividad.";
+    screen?.description ?? "Copia tus resultados o guarda la ficha completa.";
 
   let nextLabel = "Continuar";
   if (editingSummary || step === SUMMARY_STEP - 1) {

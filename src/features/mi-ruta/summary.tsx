@@ -8,6 +8,9 @@ import type { Icon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { getCommitment, getHeadline, getPresentation, useRoute } from "./draft";
+import { ProfessionalCard } from "./professional-card";
+import { getWorksheetSections } from "./worksheet-content";
+import { WorksheetDownload } from "./worksheet-download";
 
 interface SummaryItemProps {
   icon: Icon;
@@ -74,6 +77,8 @@ const SummaryItem = ({
 
 export const Summary = ({ onEdit }: { onEdit: (step: number) => void }) => {
   const draft = useRoute((state) => state.draft);
+  const presentation = getPresentation(draft).trim();
+  const headline = getHeadline(draft).trim();
 
   return (
     <div className="summary-items">
@@ -81,13 +86,13 @@ export const Summary = ({ onEdit }: { onEdit: (step: number) => void }) => {
         icon={ChatCircleTextIcon}
         label="Presentación profesional"
         onEdit={() => onEdit(1)}
-        value={getPresentation(draft).trim()}
+        value={presentation}
       />
       <SummaryItem
         icon={IdentificationBadgeIcon}
         label="Titular de LinkedIn"
         onEdit={() => onEdit(1)}
-        value={getHeadline(draft).trim()}
+        value={headline}
       />
       <SummaryItem
         icon={FlagIcon}
@@ -95,6 +100,8 @@ export const Summary = ({ onEdit }: { onEdit: (step: number) => void }) => {
         onEdit={() => onEdit(3)}
         value={getCommitment(draft)}
       />
+      <ProfessionalCard headline={headline} presentation={presentation} />
+      <WorksheetDownload sections={getWorksheetSections(draft)} />
     </div>
   );
 };
