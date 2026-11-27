@@ -1,4 +1,26 @@
-# Ultracite Code Standards
+# Mi Ruta Tech Agent Guide
+
+## Tech Stack
+
+- **React 19 and TypeScript 7** for the user interface.
+- **Vite 8 and Bun** for development, builds, and dependency management.
+- **Tailwind CSS 4.3 and Phosphor Icons** for styling and icons.
+- **Zustand 5** for state management, with the `persist` middleware available.
+- **html-to-image and jsPDF** for image and PDF exports.
+- **vite-plugin-pwa** as a development dependency for PWA support.
+- **Ultracite 8, Oxlint, and Oxfmt** for linting and formatting.
+
+## Architecture
+
+- Single-page application (SPA).
+- Mobile-first.
+- Feature-based organization.
+- No backend.
+- No authentication.
+- No database.
+- Local persistence via Zustand's `persist` middleware and `localStorage`.
+
+## Ultracite Code Standards
 
 This project uses **Ultracite**, a zero-config preset that enforces strict code quality standards through automated formatting and linting.
 

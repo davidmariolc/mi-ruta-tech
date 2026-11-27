@@ -1,27 +1,24 @@
-# React + TypeScript + Vite
+Mi Ruta Tech is an interactive personal branding web app for DevFest Ica 2026 attendees.
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+## Tech Stack
 
-Currently, two official plugins are available:
+- **React 19 and TypeScript 7** for the user interface.
+- **Vite 8 and Bun** for development, builds, and dependency management.
+- **Tailwind CSS 4.3 and Phosphor Icons** for styling and icons.
+- **Zustand 5** for state management, with the `persist` middleware available.
+- **html-to-image and jsPDF** for image and PDF exports.
+- **vite-plugin-pwa** as a development dependency for PWA support.
+- **Ultracite 8, Oxlint, and Oxfmt** for linting and formatting.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Architecture
 
-## React Compiler
-
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
-
-Note: This will impact Vite dev & build performances. You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
-
-## Linting and formatting
-
-Ultracite runs Oxlint with the core and React presets and formats files with Oxfmt.
-
-- `bun run check` checks linting and formatting.
-- `bun run fix` formats files and applies lint autofixes.
-- `bunx ultracite doctor` verifies the toolchain and configuration.
-
-Project-specific lint rules belong in `oxlint.config.ts`.
+- Single-page application (SPA).
+- Mobile-first.
+- Feature-based organization.
+- No backend.
+- No authentication.
+- No database.
+- Local persistence via Zustand's `persist` middleware and `localStorage`.
 
 ## Pantalla para el evento
 
