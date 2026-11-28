@@ -30,21 +30,6 @@ export const STEPS = [
 
 export const SUMMARY_STEP = STEPS.length;
 
-export const TECHNICAL_SKILLS = [
-  "Programación",
-  "Análisis de datos",
-  "UX/UI",
-  "Ciberseguridad",
-  "Redes",
-];
-
-export const PERSONAL_SKILLS = [
-  "Creatividad",
-  "Comunicación",
-  "Pensamiento crítico",
-  "Trabajo en equipo",
-];
-
 export const OTHER_ACTION = "Otra acción";
 export const ACTIONS = [
   "Actualizar mi titular de LinkedIn",
@@ -58,7 +43,12 @@ export const ACTIONS = [
 const draftSchema = z.object({
   name: z.string().default(""),
   studies: z.string().default(""),
-  technicalSkills: z.array(z.string()).default([]),
+  technicalSkills: z
+    .union([
+      z.string(),
+      z.array(z.string()).transform((skills) => skills.join(", ")),
+    ])
+    .default(""),
   personalSkill: z.string().default(""),
   problem: z.string().default(""),
   studentOf: z.string().nullable().default(null),
@@ -170,9 +160,10 @@ const sentence = (intro: string, value: string) => {
 };
 
 export const getPresentationFields = (draft: Draft) => {
-  const strengths = [...draft.technicalSkills, draft.personalSkill].filter(
-    Boolean
-  );
+  const strengths = [
+    draft.technicalSkills.trim(),
+    draft.personalSkill.trim(),
+  ].filter(Boolean);
   const problem = draft.problem.trim();
 
   return {
@@ -202,7 +193,7 @@ export const getPresentation = (draft: Draft) => {
 
 export const getHeadline = (draft: Draft) =>
   draft.headline ??
-  [draft.studies, draft.technicalSkills.join(", "), draft.interests]
+  [draft.studies, draft.technicalSkills, draft.interests]
     .map((value) => value.trim())
     .filter(Boolean)
     .join(" | ");

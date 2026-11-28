@@ -395,87 +395,6 @@ a {
   opacity: 1;
 }
 
-.skills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 0.5rem;
-}
-
-.skill {
-  display: inline-flex;
-  max-width: 100%;
-  cursor: pointer;
-}
-
-.skill-label {
-  display: inline-flex;
-  min-height: 2.75rem;
-  padding: 0.3rem 0.65rem;
-  align-items: center;
-  gap: 0.4rem;
-  border: 1px solid var(--input-border);
-  border-radius: 2rem;
-  background: var(--paper);
-  font-size: 0.875rem;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.skill-indicator {
-  display: grid;
-  width: 0.9375rem;
-  height: 0.9375rem;
-  flex: none;
-  place-items: center;
-  border: 1px solid var(--input-border);
-  border-radius: 0.25rem;
-  color: var(--paper);
-}
-
-.skill input[type="radio"] + .skill-label .skill-indicator {
-  border-radius: 50%;
-}
-
-.skill-indicator svg {
-  visibility: hidden;
-}
-
-.skill input:checked + .skill-label .skill-indicator {
-  border-color: var(--primary);
-  background: var(--primary);
-}
-
-.skill input:checked + .skill-label .skill-indicator svg {
-  visibility: visible;
-}
-
-.skill input:checked + .skill-label {
-  border-color: var(--primary);
-  background: var(--primary-soft);
-  color: var(--primary);
-}
-
-.skill input:focus-visible + .skill-label {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.add-skill {
-  display: grid;
-  grid-template-columns: minmax(0, 16rem) auto;
-  justify-content: start;
-  gap: 0.5rem;
-}
-
-.add-skill .button {
-  min-width: 2.875rem;
-  padding: 0.5rem;
-}
-
-.field .custom-strength {
-  max-width: 16rem;
-}
-
 .draft-panel,
 .feedback,
 .presentation-card {
@@ -801,7 +720,6 @@ a {
 
   .step-link:not([aria-current="step"]):hover,
   .button-secondary:not(:disabled, [aria-disabled="true"]):hover,
-  .skill:hover .skill-label,
   .action-option:hover {
     background: var(--primary-soft);
   }
@@ -812,7 +730,7 @@ a {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :where(.button, .text-button, .step-link, .skill-label, .action-option) {
+  :where(.button, .text-button, .step-link, .action-option) {
     transition: scale 140ms var(--press-ease);
   }
 
@@ -821,7 +739,6 @@ a {
       [aria-disabled="true"],
       :focus-visible
     ):active,
-  .skill:active:not(:has(input:focus-visible)) .skill-label,
   .action-option:active:not(:has(input:focus-visible)) {
     scale: 0.975;
   }

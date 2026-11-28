@@ -37,7 +37,7 @@ export const getWorksheetSections = (draft: Draft): WorksheetSection[] => {
         { label: WORKSHEET_COPY.studies, value: draft.studies },
         {
           label: WORKSHEET_COPY.technicalSkills,
-          value: draft.technicalSkills.join(", "),
+          value: draft.technicalSkills,
         },
         { label: WORKSHEET_COPY.personalSkill, value: draft.personalSkill },
         { label: WORKSHEET_COPY.problem, value: draft.problem },

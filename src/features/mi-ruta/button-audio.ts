@@ -1,4 +1,4 @@
-import { load, press, release, setPath } from "button-sounds";
+import { load, press, setPath } from "button-sounds";
 import haloSpaceUrl from "button-sounds/assets/halo-space.mp3?url";
 import hi75KnobUrl from "button-sounds/assets/hi75-knob.mp3?url";
 import hi75SoftUrl from "button-sounds/assets/hi75-soft.mp3?url";
@@ -36,18 +36,14 @@ export const preloadButtonSounds = () => {
   }
 };
 
-export const playButtonSound = (
-  action: keyof typeof sounds,
-  selected = true
-) => {
+export const playButtonSound = (action: keyof typeof sounds) => {
   if (!useButtonAudio.getState().enabled) {
     return;
   }
 
   const { name, url, volume } = sounds[action];
   setAssetPath(url);
-  const play = selected ? press : release;
-  play(name, { volume });
+  press(name, { volume });
 };
 
 export const toggleButtonSounds = () => {

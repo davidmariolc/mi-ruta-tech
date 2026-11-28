@@ -1,5 +1,4 @@
-import { CheckIcon, ChatCircleTextIcon, PlusIcon } from "@phosphor-icons/react";
-import { useRef, useState } from "react";
+import { ChatCircleTextIcon } from "@phosphor-icons/react";
 
 import { playButtonSound } from "./button-audio";
 import {
@@ -8,15 +7,14 @@ import {
   getPresentation,
   getPresentationFields,
   OTHER_ACTION,
-  PERSONAL_SKILLS,
   STEPS,
-  TECHNICAL_SKILLS,
   useRoute,
 } from "./draft";
 import { PairTimer } from "./pair-timer";
 import { WORKSHEET_COPY } from "./worksheet-copy";
 
 interface TextFieldProps {
+  hint?: string;
   id: string;
   label: string;
   onChange: (value: string) => void;
@@ -26,117 +24,51 @@ interface TextFieldProps {
 }
 
 export const TextField = ({
+  hint,
   id,
   label,
   onChange,
   placeholder,
   rows,
   value,
-}: TextFieldProps) => (
-  <div className="field">
-    <label htmlFor={id}>{label}</label>
-    {rows ? (
-      <textarea
-        dir="auto"
-        id={id}
-        onChange={(event) => onChange(event.currentTarget.value)}
-        placeholder={placeholder}
-        rows={rows}
-        value={value}
-      />
-    ) : (
-      <input
-        dir="auto"
-        id={id}
-        onChange={(event) => onChange(event.currentTarget.value)}
-        placeholder={placeholder}
-        value={value}
-      />
-    )}
-  </div>
-);
+}: TextFieldProps) => {
+  const hintId = hint ? `${id}-hint` : undefined;
 
-interface SkillProps {
-  checked: boolean;
-  name: string;
-  onChange: () => void;
-  skill: string;
-  type: "checkbox" | "radio";
-}
-
-const Skill = ({ checked, name, onChange, skill, type }: SkillProps) => (
-  <label className="skill">
-    <input
-      checked={checked}
-      className="sr-only"
-      name={name}
-      onChange={(event) => {
-        playButtonSound("select", event.currentTarget.checked);
-        onChange();
-      }}
-      type={type}
-      value={skill}
-    />
-    <span className="skill-label">
-      <span aria-hidden="true" className="skill-indicator">
-        <CheckIcon size={11} weight="bold" />
-      </span>
-      {skill}
-    </span>
-  </label>
-);
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {hint && (
+        <p className="field-hint" id={hintId}>
+          {hint}
+        </p>
+      )}
+      {rows ? (
+        <textarea
+          aria-describedby={hintId}
+          dir="auto"
+          id={id}
+          onChange={(event) => onChange(event.currentTarget.value)}
+          placeholder={placeholder}
+          rows={rows}
+          value={value}
+        />
+      ) : (
+        <input
+          aria-describedby={hintId}
+          dir="auto"
+          id={id}
+          onChange={(event) => onChange(event.currentTarget.value)}
+          placeholder={placeholder}
+          value={value}
+        />
+      )}
+    </div>
+  );
+};
 
 export const TalentStep = () => {
   const draft = useRoute((state) => state.draft);
   const setField = useRoute((state) => state.setField);
-  const [newSkill, setNewSkill] = useState("");
-  const [writingStrength, setWritingStrength] = useState(false);
-  const customSkillInput = useRef<HTMLInputElement>(null);
-  const customSkills = draft.technicalSkills.filter(
-    (skill) => !TECHNICAL_SKILLS.includes(skill)
-  );
-
-  const toggleTechnicalSkill = (skill: string) => {
-    if (draft.technicalSkills.includes(skill)) {
-      setField(
-        "technicalSkills",
-        draft.technicalSkills.filter((selected) => selected !== skill)
-      );
-      if (customSkills.includes(skill)) {
-        customSkillInput.current?.focus();
-      }
-      return;
-    }
-
-    setField("technicalSkills", [...draft.technicalSkills, skill]);
-  };
-
-  const addTechnicalSkill = () => {
-    const name = newSkill.trim();
-    if (!name) {
-      return;
-    }
-
-    const lowerName = name.toLocaleLowerCase("es");
-    const existingOption = TECHNICAL_SKILLS.find(
-      (skill) => skill.toLocaleLowerCase("es") === lowerName
-    );
-    const skill = existingOption ?? name;
-    const alreadySelected = draft.technicalSkills.some(
-      (selected) => selected.toLocaleLowerCase("es") === lowerName
-    );
-
-    if (!alreadySelected) {
-      playButtonSound("select");
-      setField("technicalSkills", [...draft.technicalSkills, skill]);
-    }
-    setNewSkill("");
-    customSkillInput.current?.focus();
-  };
-
-  const selectedStrength =
-    !writingStrength && PERSONAL_SKILLS.includes(draft.personalSkill);
-  const customStrength = selectedStrength ? "" : draft.personalSkill;
 
   return (
     <div className="step-fields">
@@ -155,80 +87,22 @@ export const TalentStep = () => {
           value={draft.studies}
         />
       </div>
-      <fieldset className="field">
-        <legend>{WORKSHEET_COPY.technicalSkills}</legend>
-        <div className="skills">
-          {[...TECHNICAL_SKILLS, ...customSkills].map((skill) => (
-            <Skill
-              checked={draft.technicalSkills.includes(skill)}
-              key={skill}
-              name="technical"
-              onChange={() => toggleTechnicalSkill(skill)}
-              skill={skill}
-              type="checkbox"
-            />
-          ))}
-        </div>
-        <form
-          className="add-skill"
-          onSubmit={(event) => {
-            event.preventDefault();
-            addTechnicalSkill();
-          }}
-        >
-          <label className="sr-only" htmlFor="custom-skill">
-            Otra habilidad técnica
-          </label>
-          <input
-            dir="auto"
-            id="custom-skill"
-            onChange={(event) => setNewSkill(event.currentTarget.value)}
-            placeholder="Escribe otra habilidad"
-            ref={customSkillInput}
-            value={newSkill}
-          />
-          <button
-            aria-label="Agregar habilidad"
-            className="button button-secondary"
-            disabled={!newSkill.trim()}
-            type="submit"
-          >
-            <PlusIcon aria-hidden="true" size={20} />
-          </button>
-        </form>
-      </fieldset>
-      <fieldset className="field">
-        <legend>{WORKSHEET_COPY.personalSkill}</legend>
-        <div className="skills">
-          {PERSONAL_SKILLS.map((skill) => (
-            <Skill
-              checked={selectedStrength && draft.personalSkill === skill}
-              key={skill}
-              name="personal"
-              onChange={() => {
-                setWritingStrength(false);
-                setField("personalSkill", skill);
-              }}
-              skill={skill}
-              type="radio"
-            />
-          ))}
-        </div>
-        <label className="sr-only" htmlFor="custom-strength">
-          Otra fortaleza personal
-        </label>
-        <input
-          className="custom-strength"
-          dir="auto"
-          id="custom-strength"
-          onChange={(event) => {
-            setWritingStrength(true);
-            setField("personalSkill", event.currentTarget.value);
-          }}
-          placeholder="Escribe otra fortaleza"
-          value={customStrength}
-        />
-      </fieldset>
+      <TextField
+        hint="Por ejemplo, programación, análisis de datos, UX/UI, ciberseguridad y redes."
+        id="technical-skills"
+        label={WORKSHEET_COPY.technicalSkills}
+        onChange={(value) => setField("technicalSkills", value)}
+        placeholder="Escribe tus habilidades técnicas"
+        value={draft.technicalSkills}
+      />
+      <TextField
+        hint="Por ejemplo, creatividad, comunicación, pensamiento crítico y trabajo en equipo."
+        id="personal-skill"
+        label={WORKSHEET_COPY.personalSkill}
+        onChange={(value) => setField("personalSkill", value)}
+        placeholder="Escribe tu fortaleza personal"
+        value={draft.personalSkill}
+      />
       <TextField
         id="problem"
         label={WORKSHEET_COPY.problem}
